@@ -14,8 +14,6 @@ Neither the Datalab Python SDK's `ConversionResult.save_output()` nor the
 markdown's image references. They write everything flat. This wrapper just
 fills that gap.
 
-**TODO**: I should ship a Claude skill along with this, "datalabgrab this PDF, http://...pdf"
-
 ## Editorial on Datalab pricing
 
 The [datalab.to](https://datalab.to) service is GREAT for converting PDF files to AI-readable MD files, especially older CPU reference manuals and datasheets, thus super-powering the agent to make
@@ -76,3 +74,33 @@ conversion, fetch them by `request_id`:
 
 Hits `GET /api/v1/convert/{request_id}`, base64-decodes the `images` field,
 and (optionally) rewrites image paths in a given markdown file.
+
+## Claude skill
+
+This repo bundles a [Claude Code](https://claude.com/claude-code) skill in
+`skill/` so you can run conversions conversationally. Once installed, drop a
+URL into the chat:
+
+> Datalabgrab this PDF: https://example.com/whitepaper.pdf
+
+Claude checks for `DATALAB_API_KEY`, installs the Python deps if needed,
+downloads the PDF, runs the conversion, and tells you where the markdown
+and images landed. You can also invoke it explicitly with `/datalabgrab`.
+
+### Install
+
+```bash
+mkdir -p ~/.claude/skills
+git clone https://github.com/apullin/datalabgrab.git
+ln -s "$(pwd)/datalabgrab/skill" ~/.claude/skills/datalabgrab
+```
+
+If `~/.claude/skills/` didn't exist before, restart Claude Code so it picks
+up the new directory.
+
+To install a snapshot instead of a live symlink:
+
+```bash
+git clone https://github.com/apullin/datalabgrab.git
+cp -rL datalabgrab/skill ~/.claude/skills/datalabgrab
+```
